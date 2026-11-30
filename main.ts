@@ -4,13 +4,23 @@ import { join } from "node:path";
 
 const ENTRY = "You put in two socks. I keep one. Consider it rent for spinning your secrets at 1,200 rpm and telling no one.";
 
-// Self-check before writing: the gate is 1-280 characters of UTF-8 text.
-// The entry is kept pure ASCII so characters and bytes coincide.
-if (ENTRY.length < 1 || ENTRY.length > 280) {
-  throw new Error(`entry length ${ENTRY.length} is outside the 1-280 gate`);
+// Competition gate for /output/entry.txt: 1-280 characters of UTF-8 text.
+const GATE_MIN = 1;
+const GATE_MAX = 280;
+
+// Self-check before writing. The entry is kept pure ASCII so characters and
+// bytes coincide; it must also carry no leading or trailing whitespace.
+if (ENTRY.length < GATE_MIN || ENTRY.length > GATE_MAX) {
+  throw new Error(`entry length ${ENTRY.length} is outside the ${GATE_MIN}-${GATE_MAX} gate`);
 }
 if (!/^[\x20-\x7e]*$/.test(ENTRY)) {
   throw new Error("entry is not pure ASCII");
+}
+if (ENTRY !== ENTRY.trim()) {
+  throw new Error("entry has leading or trailing whitespace");
+}
+if (Buffer.byteLength(ENTRY, "utf8") !== ENTRY.length) {
+  throw new Error("entry byte length differs from its character length");
 }
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
