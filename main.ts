@@ -1,5 +1,5 @@
 // The Funniest Thing Your Washing Machine Would Say - writes the entry line to /output/entry.txt
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ENTRY = "You put in two socks. I keep one. Consider it rent for spinning your secrets at 1,200 rpm and telling no one.";
@@ -25,4 +25,14 @@ if (Buffer.byteLength(ENTRY, "utf8") !== ENTRY.length) {
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), ENTRY, "utf8");
+const outPath = join(outDir, "entry.txt");
+writeFileSync(outPath, ENTRY, "utf8");
+
+// Read back and verify: exact bytes, still inside the gate, no trailing newline.
+const back = readFileSync(outPath, "utf8");
+if (back !== ENTRY) {
+  throw new Error("read-back does not match the entry line");
+}
+if (back.length !== ENTRY.length || back.endsWith("\n")) {
+  throw new Error("read-back length changed or a trailing newline appeared");
+}
