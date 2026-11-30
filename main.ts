@@ -19,6 +19,9 @@ if (!/^[\x20-\x7e]*$/.test(ENTRY)) {
 if (ENTRY !== ENTRY.trim()) {
   throw new Error("entry has leading or trailing whitespace");
 }
+if (ENTRY.includes("\n") || ENTRY.includes("\r")) {
+  throw new Error("entry must be a single line");
+}
 if (Buffer.byteLength(ENTRY, "utf8") !== ENTRY.length) {
   throw new Error("entry byte length differs from its character length");
 }
